@@ -10,7 +10,7 @@
       background: #0d0f12;
       color: #e8e6e1;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 18px;
+      font-size: 20px;
       line-height: 1.5;
     }
 
@@ -29,17 +29,24 @@
       max-width: 40rem;
       margin: 0 5rem;
       padding: 4rem 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
     }
     
-    .container-header {
-      display: grid;
-      grid-template-columns: 1fr;
+    header {
       background-color: red;
       padding: 1rem;
+      grid-column: span 1;
     }
     
-    .grid-item-container {
-      
+    main {
+      background-color: blue;
+      padding: 1rem;
+      grid-column: span 3;
+    }
+    
+    header h1 {
+      width: 1fr;      
     }
     
   </style>
@@ -48,10 +55,13 @@
   <canvas id="automata" aria-hidden="true"></canvas>
 
   <div class="container">
-  <div class="container-header">
+  <header>
   <h1>Greg J. Smith Lives Here!</h1>  
-  </div>  
-    
+  </header>  
+  
+  <main>
+   Ut a dui ut nisi feugiat rhoncus. Etiam odio risus, tincidunt vitae dui eget, aliquet sodales turpis. Sed varius magna id massa lacinia tempus. Maecenas bibendum finibus mauris eget scelerisque. Proin eget semper risus. Vivamus sed cursus ante. Fusce tempor pharetra lacus, sit amet lacinia dui fermentum in. Suspendisse finibus tempor massa, ac pharetra eros viverra quis. Pellentesque rhoncus interdum est ac mollis.  
+  </main>
     
   </div>
 
@@ -59,7 +69,7 @@
     // ---------- settings: change these ----------
     const settings = {
       cellSize: 16,          // pixels per cell (bigger = chunkier, faster)
-      stepsPerSecond: 8,     // how fast generations advance
+      stepsPerSecond: 6,     // how fast generations advance
       startDensity: 0.18,    // share of cells alive at the start (0 to 1)
       background: '#0d0f12', // match the body background
       cellColour: '#3b4a5a', // keep this close to the background so text stays readable

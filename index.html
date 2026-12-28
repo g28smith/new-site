@@ -1,7 +1,167 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-ca">
 <head>
-<body>  
-</body>  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cellular automata background</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0d0f12;
+      color: #e8e6e1;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    /* the canvas sits behind everything and ignores the mouse */
+    #automata {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+  </style>
 </head>
+<body>
+  <canvas id="automata" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <h1>Your page content</h1>
+    <p>Everything in here sits on top of the animation.</p>
+  </div>
+
+  <script>
+    // ---------- settings: change these ----------
+    const settings = {
+      cellSize: 16,          // pixels per cell (bigger = chunkier, faster)
+      stepsPerSecond: 8,     // how fast generations advance
+      startDensity: 0.18,    // share of cells alive at the start (0 to 1)
+      background: '#0d0f12', // match the body background
+      cellColour: '#3b4a5a', // keep this close to the background so text stays readable
+      trail: 0.25,           // 1 = no trails, lower = longer fading trails
+      birth: [3],            // a dead cell with this many neighbours comes alive
+      survive: [2, 3],       // a live cell with this many neighbours stays alive
+      sparkEvery: 60         // drop in a patch of random cells every N steps (0 = never)
+    }
+    // Rules to try: Conway's Life is birth [3], survive [2, 3]
+    //   HighLife      birth [3, 6]        survive [2, 3]
+    //   Day & Night   birth [3, 6, 7, 8]  survive [3, 4, 6, 7, 8]
+    //   Seeds         birth [2]           survive []
+    //   Maze          birth [3]           survive [1, 2, 3, 4, 5]
+
+    const canvas = document.querySelector('#automata')
+    const ctx = canvas.getContext('2d')
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let cols, rows, cells, next, generation
+
+    // build a fresh grid that fills the window, seeded at random
+    function setup () {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+      cols = Math.ceil(canvas.width / settings.cellSize)
+      rows = Math.ceil(canvas.height / settings.cellSize)
+      cells = new Uint8Array(cols * rows)
+      next = new Uint8Array(cols * rows)
+      generation = 0
+      for (let i = 0; i < cells.length; i++) {
+        cells[i] = Math.random() < settings.startDensity ? 1 : 0
+      }
+      ctx.fillStyle = settings.background
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+    }
+
+    // count the 8 neighbours of a cell; edges wrap around to the other side
+    function countNeighbours (x, y) {
+      let total = 0
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue
+          const nx = (x + dx + cols) % cols
+          const ny = (y + dy + rows) % rows
+          total += cells[ny * cols + nx]
+        }
+      }
+      return total
+    }
+
+    // work out the next generation from the current one
+    function step () {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x
+          const n = countNeighbours(x, y)
+          const rule = cells[i] === 1 ? settings.survive : settings.birth
+          next[i] = rule.includes(n) ? 1 : 0
+        }
+      }
+      const swap = cells
+      cells = next
+      next = swap
+      generation++
+
+      if (settings.sparkEvery > 0 && generation % settings.sparkEvery === 0) spark()
+    }
+
+    // Life tends to settle into still patterns, so stir it up now and then
+    function spark () {
+      const size = 8
+      const startX = Math.floor(Math.random() * cols)
+      const startY = Math.floor(Math.random() * rows)
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const i = ((startY + y) % rows) * cols + ((startX + x) % cols)
+          if (Math.random() < 0.5) cells[i] = 1
+        }
+      }
+    }
+
+    function draw () {
+      // a see-through wash of background colour leaves fading trails
+      ctx.globalAlpha = settings.trail
+      ctx.fillStyle = settings.background
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+      ctx.globalAlpha = 1
+      ctx.fillStyle = settings.cellColour
+      const s = settings.cellSize
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (cells[y * cols + x] === 1) ctx.fillRect(x * s, y * s, s - 1, s - 1)
+        }
+      }
+    }
+
+    let lastStep = 0
+    function animate (time) {
+      if (time - lastStep > 1000 / settings.stepsPerSecond) {
+        step()
+        draw()
+        lastStep = time
+      }
+      window.requestAnimationFrame(animate)
+    }
+
+    window.addEventListener('resize', () => {
+      setup()
+      draw()
+    })
+
+    setup()
+    draw()
+    // visitors who ask their system for less motion get a still frame
+    if (!reducedMotion) window.requestAnimationFrame(animate)
+  </script>
+
+</body>
 </html>

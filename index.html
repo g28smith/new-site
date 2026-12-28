@@ -27,17 +27,32 @@
 
     .container {
       max-width: 40rem;
-      margin: 0 auto;
+      margin: 0 5rem;
       padding: 4rem 1.5rem;
     }
+    
+    .container-header {
+      display: grid;
+      grid-template-columns: 1fr;
+      background-color: red;
+      padding: 1rem;
+    }
+    
+    .grid-item-container {
+      
+    }
+    
   </style>
 </head>
 <body>
   <canvas id="automata" aria-hidden="true"></canvas>
 
   <div class="container">
-    <h1>Your page content</h1>
-    <p>Everything in here sits on top of the animation.</p>
+  <div class="container-header">
+  <h1>Greg J. Smith Lives Here!</h1>  
+  </div>  
+    
+    
   </div>
 
   <script>
@@ -51,7 +66,7 @@
       trail: 0.25,           // 1 = no trails, lower = longer fading trails
       birth: [3],            // a dead cell with this many neighbours comes alive
       survive: [2, 3],       // a live cell with this many neighbours stays alive
-      sparkEvery: 60         // drop in a patch of random cells every N steps (0 = never)
+      sparkEvery: 50         // drop in a patch of random cells every N steps (0 = never)
     }
     // Rules to try: Conway's Life is birth [3], survive [2, 3]
     //   HighLife      birth [3, 6]        survive [2, 3]
